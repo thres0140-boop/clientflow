@@ -1871,7 +1871,7 @@ function DraftDetailPanel({
 
           {(() => {
             const stageName = stages.find((s) => s.id === draft.stageId)?.name || "";
-            const isCheckStage = /check/i.test(stageName);   // "Final Check" (the only check stage now)
+            const isCheckStage = /check/i.test(stageName);   // "Check 1" or "Final Check"
             const isEditStage = stageName === "Edit";
             // Everything after Edit (checks, schedule, done) = view the finished cut, hide raw.
             const stageIdx = stages.findIndex((s) => s.id === draft.stageId);

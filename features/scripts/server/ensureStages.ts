@@ -8,12 +8,14 @@ import type { PlatformId } from "@/shared/agencyPlatforms";
 
 type StageDef = { name: string; color: string; order: number };
 
-// Instagram: Record → Edit → Final Check → Schedule. ("Check 1" was removed; see MERGE_INTO_FINAL_CHECK.)
+// Instagram: Record → Edit → Check 1 → Final Check → Schedule. Two reviews after the edit — a
+// first pass and the sign-off. Both match /check/i, which the Kanban keys review behaviour on.
 const INSTAGRAM_STAGES: StageDef[] = [
   { name: "Record",       color: "#3b82f6", order: 1 },
   { name: "Edit",         color: "#f97316", order: 2 },
-  { name: "Final Check",  color: "#a855f7", order: 3 },
-  { name: "Schedule",     color: "#22c55e", order: 4 },
+  { name: "Check 1",      color: "#eab308", order: 3 },
+  { name: "Final Check",  color: "#a855f7", order: 4 },
+  { name: "Schedule",     color: "#22c55e", order: 5 },
 ];
 
 // YouTube: the same first three names on purpose. The Kanban keys behaviour on stage NAMES
@@ -33,11 +35,12 @@ export const DEFAULT_STAGES_BY_PLATFORM: Record<PlatformId, StageDef[]> = {
   youtube: YOUTUBE_STAGES,
 };
 
-// Stages that are MERGED into Final Check rather than dropped: the removed "Check 1" and the
-// older lowercase "Check" it used to be renamed to. Their drafts and StageHistory rows move
-// to Final Check, then the stage row is deleted. (Renaming instead would collide with an
-// existing Final Check and leave two stages with the same name, which Kanban keys on.)
-const MERGE_INTO_FINAL_CHECK = ["check 1", "check"];
+// Stages that are MERGED into Final Check rather than dropped, rather than having their drafts
+// unassigned: their drafts and StageHistory rows move to Final Check, then the stage row is
+// deleted. (Renaming instead would collide with an existing Final Check and leave two stages
+// with the same name, which Kanban keys on.) Only the older lowercase "Check" is left here —
+// "Check 1" is a standard stage again, so it is never seen as non-standard.
+const MERGE_INTO_FINAL_CHECK = ["check"];
 
 const norm = (name: string) => name.trim().toLowerCase();
 
