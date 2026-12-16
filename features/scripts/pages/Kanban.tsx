@@ -242,6 +242,7 @@ export default function Kanban({ clients, platform = "instagram", selectedClient
   const [goalOpen, setGoalOpen] = useState(false);
   const [goalMap, setGoalMap] = useState<Record<number, number>>({});
   const [showImport, setShowImport] = useState(false);
+  const [showClientImport, setShowClientImport] = useState(false);
   const [conceptFilter, setConceptFilter] = useState<number | "all">("all");
   const [dayFilter, setDayFilter] = useState<string>("all");
   const [showStageManager, setShowStageManager] = useState(false);
@@ -691,6 +692,12 @@ export default function Kanban({ clients, platform = "instagram", selectedClient
             </button>
           )}
           {!activeProfile && (
+            <button onClick={() => setShowClientImport(true)}
+              className="o-btn o-btn-ghost">
+              🔗 Client import
+            </button>
+          )}
+          {!activeProfile && (
             <button onClick={() => setShowRemix(true)}
               className="o-btn o-btn-ghost">
               ♻️ Remix Winner
@@ -1031,6 +1038,11 @@ export default function Kanban({ clients, platform = "instagram", selectedClient
           onClose={() => setShowImport(false)}
           onImported={() => { setShowImport(false); reload(); }}
         />
+      )}
+
+      {/* Client import link */}
+      {showClientImport && (
+        <ClientImportModal client={client} platform={platform} onClose={() => setShowClientImport(false)} />
       )}
 
       {/* Stage manager */}
@@ -3031,6 +3043,57 @@ function ImportScriptModal({ client, platform = "instagram", concepts, stages, o
             className="px-4 py-2 text-sm font-semibold text-on-accent bg-accent-600 rounded-lg hover:bg-accent-700 disabled:opacity-50">
             {saving ? "Importing…" : uploadPct !== null ? "Uploading video…" : "⬇ Import"}
           </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ─── Client import: the link a client uses to send in their own ideas ────────
+function ClientImportModal({ client, platform, onClose }: { client: Client; platform: PlatformId; onClose: () => void }) {
+  const [url, setUrl] = useState("");
+  const [error, setError] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    fetch(`/api/client-import?clientId=${client.id}&platform=${platform}`)
+      .then((r) => r.json())
+      .then((d) => { if (d.token) setUrl(`${window.location.origin}/client-import/${d.token}`); else setError(true); })
+      .catch(() => setError(true));
+  }, [client.id, platform]);
+
+  async function copy() {
+    try { await navigator.clipboard.writeText(url); setCopied(true); setTimeout(() => setCopied(false), 1800); } catch { /* the field can still be selected by hand */ }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" onClick={onClose}>
+      <div className="bg-surface rounded-2xl o-elev-pop w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+        <div className="px-6 py-5 border-b border-line flex items-start justify-between gap-4">
+          <div>
+            <h2 className="text-base font-bold text-ink-800">🔗 Client import</h2>
+            <p className="text-xs text-ink-400 mt-0.5">Send this link to {client.name}. They add a script, raw content and example links without logging in, and it lands in Record as a “Client idea”.</p>
+          </div>
+          <button onClick={onClose} aria-label="Close" className="text-ink-400 hover:text-ink-600 text-xl leading-none">×</button>
+        </div>
+        <div className="px-6 py-5 space-y-3">
+          {error ? (
+            <p className="text-sm text-danger-600">Couldn&apos;t load the link. Close this and try again.</p>
+          ) : (
+            <>
+              <input readOnly value={url} placeholder="Loading link…" aria-label="Client import link" onFocus={(e) => e.currentTarget.select()}
+                className="w-full border border-line-hard rounded-lg px-3 py-2 text-sm text-ink-600 focus:outline-none focus:ring-2 focus:ring-accent-400" />
+              <div className="flex gap-2">
+                <button onClick={copy} disabled={!url}
+                  className="flex-1 px-4 py-2 text-sm font-semibold text-on-accent bg-accent-600 rounded-lg hover:bg-accent-700 disabled:opacity-50">
+                  {copied ? "✓ Copied" : "Copy link"}
+                </button>
+                <a href={url || undefined} target="_blank" rel="noopener noreferrer"
+                  className="px-4 py-2 text-sm font-medium text-ink-600 bg-surface-3 hover:bg-surface-4 rounded-lg">Open ↗</a>
+              </div>
+              <p className="text-[11px] text-faint">This link is only for {client.name} and keeps working, so they can reuse it for every idea.</p>
+            </>
+          )}
         </div>
       </div>
     </div>
